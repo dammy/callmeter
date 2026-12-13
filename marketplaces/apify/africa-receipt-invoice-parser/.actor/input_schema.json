@@ -1,0 +1,29 @@
+{
+  "title": "Documents to parse",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "kind": {
+      "title": "Document type",
+      "type": "string",
+      "description": "receipt = till slips, POS printouts, mobile-money and transfer receipts. invoice = tax invoices with VAT/TIN.",
+      "editor": "select",
+      "enum": ["receipt", "invoice"],
+      "default": "receipt"
+    },
+    "fileUrls": {
+      "title": "File URLs",
+      "type": "array",
+      "description": "Public links to JPEG, PNG, WEBP or PDF files.",
+      "editor": "stringList",
+      "prefill": []
+    },
+    "texts": {
+      "title": "Plain text",
+      "type": "array",
+      "description": "OCR or copied text of receipts or invoices, one per item.",
+      "editor": "stringList",
+      "prefill": ["MAMA CHIKA PROVISIONS\nRice 50kg ₦48,000\nTotal ₦61,812.50"]
+    }
+  }
+}

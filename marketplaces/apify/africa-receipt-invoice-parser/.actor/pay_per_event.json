@@ -1,0 +1,12 @@
+{
+  "receipt-parsed": {
+    "eventTitle": "Receipt parsed",
+    "eventDescription": "One receipt returned as structured JSON. Failed or rejected documents are not charged.",
+    "eventPriceUsd": 0.12
+  },
+  "invoice-parsed": {
+    "eventTitle": "Invoice parsed",
+    "eventDescription": "One tax invoice returned as structured JSON. Failed or rejected documents are not charged.",
+    "eventPriceUsd": 0.18
+  }
+}

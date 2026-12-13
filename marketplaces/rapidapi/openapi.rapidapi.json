@@ -1,0 +1,133 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Africa Receipt & Invoice Parser",
+    "version": "0.1.0",
+    "description": "Receipts and tax invoices from Nigeria, Kenya, Ghana and South Africa to JSON."
+  },
+  "servers": [
+    {
+      "url": "https://api.callmeter.dev"
+    }
+  ],
+  "paths": {
+    "/v1/docintel/extract/receipt": {
+      "post": {
+        "summary": "Parse a receipt",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "description": "OCR or plain text of the document"
+                  },
+                  "file_base64": {
+                    "type": "string",
+                    "description": "JPEG/PNG/WEBP/PDF bytes, base64"
+                  },
+                  "filename": {
+                    "type": "string"
+                  },
+                  "content_type": {
+                    "type": "string",
+                    "enum": [
+                      "application/pdf",
+                      "image/jpeg",
+                      "image/png",
+                      "image/webp",
+                      "text/plain"
+                    ]
+                  },
+                  "tier": {
+                    "type": "string",
+                    "enum": [
+                      "S",
+                      "M",
+                      "L",
+                      "auto"
+                    ],
+                    "default": "auto"
+                  }
+                },
+                "example": {
+                  "text": "MAMA CHIKA PROVISIONS\nRice 50kg ₦48,000\nTotal ₦61,812.50"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Structured JSON"
+          },
+          "422": {
+            "description": "Unreadable document (not charged on RapidAPI overage)"
+          }
+        }
+      }
+    },
+    "/v1/docintel/extract/invoice": {
+      "post": {
+        "summary": "Parse a tax invoice",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "description": "OCR or plain text of the document"
+                  },
+                  "file_base64": {
+                    "type": "string",
+                    "description": "JPEG/PNG/WEBP/PDF bytes, base64"
+                  },
+                  "filename": {
+                    "type": "string"
+                  },
+                  "content_type": {
+                    "type": "string",
+                    "enum": [
+                      "application/pdf",
+                      "image/jpeg",
+                      "image/png",
+                      "image/webp",
+                      "text/plain"
+                    ]
+                  },
+                  "tier": {
+                    "type": "string",
+                    "enum": [
+                      "S",
+                      "M",
+                      "L",
+                      "auto"
+                    ],
+                    "default": "auto"
+                  }
+                },
+                "example": {
+                  "text": "TAX INVOICE\nTIN: 01012345-0001\nVAT 7.5%\nTotal NGN 2,558,500"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Structured JSON"
+          },
+          "422": {
+            "description": "Unreadable document (not charged on RapidAPI overage)"
+          }
+        }
+      }
+    }
+  }
+}
