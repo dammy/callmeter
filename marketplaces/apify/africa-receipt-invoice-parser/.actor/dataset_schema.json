@@ -1,7 +1,6 @@
 {
   "actorSpecification": 1,
   "fields": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
     "properties": {
       "source": { "type": "string", "title": "Source", "description": "The file URL, upload index, base64 filename or text index this row came from.", "example": "https://example.com/slip.jpg" },
