@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Africa Receipt & Invoice Parser",
-    "version": "0.1.0",
-    "description": "Receipts and tax invoices from Nigeria, Kenya, Ghana and South Africa to JSON."
+    "version": "1.0.0",
+    "description": "Receipts, POS slips, mobile-money confirmations and tax invoices from Nigeria, Kenya, Ghana and South Africa to structured JSON. Never invents a total."
   },
   "servers": [
     {
@@ -13,118 +13,355 @@
   "paths": {
     "/v1/docintel/extract/receipt": {
       "post": {
-        "summary": "Parse a receipt",
+        "summary": "Parse receipt",
+        "description": "Till slips, POS printouts, mobile-money and bank-transfer receipts.",
+        "operationId": "Parsereceipt",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "Optional. Repeat a call with the same key to get the same answer without being billed twice by CallMeter. Note RapidAPI still counts each call toward your quota."
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "text": {
-                    "type": "string",
-                    "description": "OCR or plain text of the document"
-                  },
-                  "file_base64": {
-                    "type": "string",
-                    "description": "JPEG/PNG/WEBP/PDF bytes, base64"
-                  },
-                  "filename": {
-                    "type": "string"
-                  },
-                  "content_type": {
-                    "type": "string",
-                    "enum": [
-                      "application/pdf",
-                      "image/jpeg",
-                      "image/png",
-                      "image/webp",
-                      "text/plain"
-                    ]
-                  },
-                  "tier": {
-                    "type": "string",
-                    "enum": [
-                      "S",
-                      "M",
-                      "L",
-                      "auto"
-                    ],
-                    "default": "auto"
-                  }
-                },
-                "example": {
-                  "text": "MAMA CHIKA PROVISIONS\nRice 50kg ₦48,000\nTotal ₦61,812.50"
-                }
+                "$ref": "#/components/schemas/ExtractRequest"
+              },
+              "example": {
+                "text": "MAMA CHIKA PROVISIONS\nRice 50kg ₦48,000\nPalm oil 5L ₦9,500\nSubtotal ₦57,500\nVAT 7.5% ₦4,312.50\nTotal ₦61,812.50\nPayment: POS (Verve)"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Structured JSON"
+            "description": "Structured document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "422": {
-            "description": "Unreadable document (not charged on RapidAPI overage)"
+            "description": "Unreadable or empty document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable; retry with the same Idempotency-Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
     },
     "/v1/docintel/extract/invoice": {
       "post": {
-        "summary": "Parse a tax invoice",
+        "summary": "Parse invoice",
+        "description": "Tax invoices: seller, buyer, TIN / KRA PIN, VAT, line items and totals. Warns when VAT does not match the rate.",
+        "operationId": "Parseinvoice",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "Optional. Repeat a call with the same key to get the same answer without being billed twice by CallMeter. Note RapidAPI still counts each call toward your quota."
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "text": {
-                    "type": "string",
-                    "description": "OCR or plain text of the document"
-                  },
-                  "file_base64": {
-                    "type": "string",
-                    "description": "JPEG/PNG/WEBP/PDF bytes, base64"
-                  },
-                  "filename": {
-                    "type": "string"
-                  },
-                  "content_type": {
-                    "type": "string",
-                    "enum": [
-                      "application/pdf",
-                      "image/jpeg",
-                      "image/png",
-                      "image/webp",
-                      "text/plain"
-                    ]
-                  },
-                  "tier": {
-                    "type": "string",
-                    "enum": [
-                      "S",
-                      "M",
-                      "L",
-                      "auto"
-                    ],
-                    "default": "auto"
-                  }
-                },
-                "example": {
-                  "text": "TAX INVOICE\nTIN: 01012345-0001\nVAT 7.5%\nTotal NGN 2,558,500"
-                }
+                "$ref": "#/components/schemas/ExtractRequest"
+              },
+              "example": {
+                "text": "TAX INVOICE\nDANGOTE CEMENT PLC\nTIN: 01012345-0001\nInvoice No: INV-2026-00417\nCement 50kg x 400 @ ₦5,950 = ₦2,380,000\nSubtotal ₦2,380,000\nVAT 7.5% ₦178,500\nTotal NGN 2,558,500"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Structured JSON"
+            "description": "Structured document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "422": {
-            "description": "Unreadable document (not charged on RapidAPI overage)"
+            "description": "Unreadable or empty document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable; retry with the same Idempotency-Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "Health",
+        "description": "Unmetered liveness check for RapidAPI's health monitor.",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ExtractRequest": {
+        "type": "object",
+        "description": "Send either text or file_base64.",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 500000,
+            "description": "OCR or plain text of one document."
+          },
+          "file_base64": {
+            "type": "string",
+            "description": "JPEG, PNG, WEBP or PDF bytes as base64."
+          },
+          "filename": {
+            "type": "string",
+            "maxLength": 512,
+            "example": "slip.jpg"
+          },
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "application/pdf",
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "text/plain"
+            ]
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "S",
+              "M",
+              "L",
+              "auto"
+            ],
+            "default": "auto"
+          }
+        }
+      },
+      "Document": {
+        "type": "object",
+        "description": "AfricaInvoiceReceipt. Keys are always present; unknown values are null or []. Totals are never invented.",
+        "properties": {
+          "doc_type": {
+            "type": "string",
+            "enum": [
+              "receipt",
+              "invoice",
+              "tax_invoice",
+              "proforma",
+              "unknown"
+            ]
+          },
+          "merchant": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "nullable": true
+              },
+              "tax_id": {
+                "type": "string",
+                "nullable": true
+              },
+              "country": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          },
+          "issued_at": {
+            "type": "string",
+            "nullable": true,
+            "description": "YYYY-MM-DD"
+          },
+          "currency": {
+            "type": "string",
+            "example": "NGN"
+          },
+          "subtotal": {
+            "type": "number",
+            "nullable": true
+          },
+          "tax": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "vat_rate": 7.5,
+              "vat_amount": 4312.5
+            }
+          },
+          "total": {
+            "type": "number",
+            "nullable": true
+          },
+          "line_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "buyer": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true
+          },
+          "document_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "payment": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true
+          },
+          "confidence": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Envelope": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "skill": {
+            "type": "string",
+            "example": "docintel.parse_receipt"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "example": 200
+              },
+              "result": {
+                "$ref": "#/components/schemas/Document"
+              }
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "failClosed": {
+            "type": "boolean"
           }
         }
       }

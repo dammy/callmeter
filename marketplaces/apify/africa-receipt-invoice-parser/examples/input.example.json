@@ -1,0 +1,12 @@
+{
+  "documentType": "receipt",
+  "fileUrls": [],
+  "texts": [
+    "MAMA CHIKA PROVISIONS\nShop 4, Alaba International Market, Ojo, Lagos\nTIN: 01234567-0001\nReceipt No: MC-2026-0912\nDate: 2026-09-12\nRice 50kg .............. ₦48,000\nPalm oil 5L ............ ₦9,500\nSubtotal                 ₦57,500\nVAT 7.5%                  ₦4,312.50\nTotal                    ₦61,812.50\nPayment: POS (Verve)"
+  ],
+  "countryHint": "NG",
+  "currencyHint": "auto",
+  "includeFullDocument": true,
+  "maxDocuments": 100,
+  "maxConcurrency": 2
+}

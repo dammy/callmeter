@@ -2,21 +2,16 @@
   "actorSpecification": 1,
   "name": "africa-receipt-invoice-parser",
   "title": "Africa Receipt & Invoice Parser (NGN, KES, GHS, ZAR)",
-  "description": "Turn receipts, POS slips, mobile-money and bank-transfer receipts, and tax invoices from Nigeria, Kenya, Ghana and South Africa into clean JSON: merchant, currency, totals, VAT/TIN and line items. Fails closed: never invents a total.",
-  "version": "0.1",
+  "description": "Turn receipts, POS slips, mobile-money confirmations and tax invoices from Nigeria, Kenya, Ghana and South Africa into clean JSON: merchant, TIN, date, currency, VAT, totals and line items. Never guesses a total; unreadable documents are not charged.",
+  "version": "0.2",
   "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 1024,
+  "defaultMemoryMbytes": 256,
   "input": "./input_schema.json",
-  "dockerfile": "./Dockerfile",
+  "output": "./output_schema.json",
   "storages": {
-    "dataset": {
-      "actorSpecification": 1,
-      "views": {
-        "overview": {
-          "title": "Parsed documents",
-          "transformation": { "fields": ["source", "kind", "ok", "merchant", "currency", "total", "error"] },
-          "display": { "component": "table" }
-        }
-      }
-    }
-  }
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile"
 }

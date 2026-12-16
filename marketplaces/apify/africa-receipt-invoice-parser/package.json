@@ -1,10 +1,16 @@
 {
   "name": "africa-receipt-invoice-parser",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "private": true,
-  "description": "Apify actor: receipts and tax invoices from NG/KE/GH/ZA to JSON, backed by CallMeter",
+  "description": "Apify Actor: receipts and tax invoices from Nigeria, Kenya, Ghana and South Africa to JSON, backed by the CallMeter document-extraction API",
   "main": "src/main.js",
-  "scripts": { "start": "node src/main.js" },
-  "dependencies": { "apify": "^3.2.0" }
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "apify": "^3.8.0"
+  }
 }

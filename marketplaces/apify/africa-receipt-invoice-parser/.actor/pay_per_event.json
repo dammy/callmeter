@@ -1,12 +1,14 @@
 {
+  "_note": "Reference only: Apify reads pricing from the Console (Publishing > Monetization), not from this file. Enter these values there. Remove the synthetic apify-default-dataset-item event so uncharged error rows stay free; keep apify-actor-start at its default.",
   "receipt-parsed": {
     "eventTitle": "Receipt parsed",
-    "eventDescription": "One receipt returned as structured JSON. Failed or rejected documents are not charged.",
-    "eventPriceUsd": 0.12
+    "eventDescription": "One receipt returned as structured JSON (row with ok: true). Unreadable, empty or rejected documents are not charged.",
+    "eventPriceUsd": 0.12,
+    "isPrimaryEvent": true
   },
   "invoice-parsed": {
     "eventTitle": "Invoice parsed",
-    "eventDescription": "One tax invoice returned as structured JSON. Failed or rejected documents are not charged.",
+    "eventDescription": "One tax invoice returned as structured JSON (row with ok: true). Unreadable, empty or rejected documents are not charged.",
     "eventPriceUsd": 0.18
   }
 }

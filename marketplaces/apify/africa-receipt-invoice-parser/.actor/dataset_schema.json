@@ -1,0 +1,66 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "source": { "type": "string", "title": "Source", "description": "The file URL, upload index, base64 filename or text index this row came from.", "example": "https://example.com/slip.jpg" },
+      "sourceType": { "type": "string", "title": "Source type", "enum": ["url", "upload", "base64", "text"], "description": "How the document was supplied.", "example": "url" },
+      "documentType": { "type": "string", "title": "Requested type", "enum": ["receipt", "invoice"], "description": "The document type requested for this run.", "example": "receipt" },
+      "ok": { "type": "boolean", "title": "Parsed", "description": "true when a total or priced line items were extracted. Only ok:true rows are charged.", "example": true },
+      "billedEvent": { "type": ["string", "null"], "title": "Billed event", "description": "receipt-parsed or invoice-parsed on charged rows; absent on uncharged rows.", "example": "receipt-parsed" },
+      "detectedDocType": { "type": ["string", "null"], "title": "Detected type", "description": "What the parser thinks the document is: receipt, invoice, tax_invoice, proforma or unknown.", "example": "receipt" },
+      "merchantName": { "type": ["string", "null"], "title": "Merchant / seller", "description": "Merchant or seller name as printed.", "example": "MAMA CHIKA PROVISIONS" },
+      "merchantTaxId": { "type": ["string", "null"], "title": "Merchant tax ID", "description": "TIN, KRA PIN or VAT number as printed, if any.", "example": "01234567-0001" },
+      "documentNumber": { "description": "Receipt or invoice number, if printed.", "title": "Document number", "example": "MC-2026-0912" },
+      "issuedAt": { "type": ["string", "null"], "title": "Date", "description": "Issue date as YYYY-MM-DD when readable. Ambiguous dd/mm dates are read day-first.", "example": "2026-09-12" },
+      "country": { "type": ["string", "null"], "title": "Country", "description": "ISO country code from the document, or from countryHint (see countrySource).", "example": "NG" },
+      "countrySource": { "type": ["string", "null"], "title": "Country source", "enum": ["document", "hint", null], "description": "Where the country value came from.", "example": "document" },
+      "currency": { "type": ["string", "null"], "title": "Currency", "description": "ISO 4217 code.", "example": "NGN" },
+      "currencySource": { "type": ["string", "null"], "title": "Currency source", "enum": ["document", "hint", null], "description": "Where the currency value came from.", "example": "document" },
+      "subtotal": { "type": ["number", "null"], "title": "Subtotal", "description": "Amount before tax, as printed.", "example": 57500 },
+      "vatRate": { "type": ["number", "null"], "title": "VAT rate %", "description": "VAT rate printed on the document.", "example": 7.5 },
+      "vatAmount": { "type": ["number", "null"], "title": "VAT amount", "description": "VAT amount printed on the document.", "example": 4312.5 },
+      "total": { "type": ["number", "null"], "title": "Total", "description": "Grand total in major units (naira, not kobo). Never guessed: null when not readable.", "example": 61812.5 },
+      "lineItemCount": { "type": "integer", "title": "Line items", "description": "Number of line items found.", "example": 2 },
+      "confidence": { "type": ["number", "null"], "title": "Confidence", "description": "Overall extraction confidence from 0 to 1.", "example": 0.95 },
+      "warnings": { "type": "array", "items": { "type": "string" }, "title": "Warnings", "description": "Checks that did not pass, for example a VAT amount that does not match the rate.", "example": [] },
+      "document": { "type": "object", "title": "Full document", "description": "The complete structured result: line_items, tax, payment, buyer, amount_paid, balance_due, locale_hints, confidence.", "example": { "doc_type": "receipt", "line_items": [{ "description": "Rice 50kg", "amount": 48000 }] } },
+      "requestId": { "type": ["string", "null"], "title": "Request ID", "description": "Service request reference, for support.", "example": "apify_0f3c9a" },
+      "error": { "type": ["string", "null"], "title": "Error", "description": "Why the document was not parsed (uncharged rows only).", "example": null },
+      "errorCode": { "type": ["string", "null"], "title": "Error code", "description": "Machine-readable reason: FILE_TOO_LARGE, DOWNLOAD_FAILED, INVALID_DOCUMENT, NOTHING_EXTRACTED, SERVICE_UNAVAILABLE and others.", "example": null },
+      "processedAt": { "type": "string", "title": "Processed at", "description": "ISO timestamp.", "example": "2026-12-16T10:00:00.000Z" }
+    },
+    "required": ["source", "sourceType", "documentType", "ok", "processedAt"]
+  },
+  "views": {
+    "overview": {
+      "title": "Parsed documents",
+      "transformation": {
+        "fields": ["source", "ok", "merchantName", "issuedAt", "currency", "vatAmount", "total", "lineItemCount", "warnings", "error"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "source": { "label": "Source", "format": "text" },
+          "ok": { "label": "Parsed", "format": "boolean" },
+          "merchantName": { "label": "Merchant", "format": "text" },
+          "issuedAt": { "label": "Date", "format": "text" },
+          "currency": { "label": "Currency", "format": "text" },
+          "vatAmount": { "label": "VAT", "format": "number" },
+          "total": { "label": "Total", "format": "number" },
+          "lineItemCount": { "label": "Items", "format": "number" },
+          "warnings": { "label": "Warnings", "format": "array" },
+          "error": { "label": "Error", "format": "text" }
+        }
+      }
+    },
+    "tax": {
+      "title": "Tax view",
+      "transformation": {
+        "fields": ["source", "ok", "merchantName", "merchantTaxId", "documentNumber", "issuedAt", "country", "currency", "subtotal", "vatRate", "vatAmount", "total"]
+      },
+      "display": { "component": "table" }
+    }
+  }
+}

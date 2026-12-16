@@ -1,29 +1,124 @@
 {
   "title": "Documents to parse",
+  "description": "Give receipts or invoices as links, uploads, base64 or text. Each successfully parsed document is one billable event; documents that cannot be read are returned with ok:false and are not charged.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
-    "kind": {
+    "documentType": {
       "title": "Document type",
       "type": "string",
-      "description": "receipt = till slips, POS printouts, mobile-money and transfer receipts. invoice = tax invoices with VAT/TIN.",
+      "description": "receipt: till slips, POS printouts, mobile-money and bank-transfer receipts. invoice: tax invoices with seller, buyer, TIN/VAT and line items. One run parses one type.",
       "editor": "select",
-      "enum": ["receipt", "invoice"],
+      "enum": [
+        "receipt",
+        "invoice"
+      ],
+      "enumTitles": [
+        "Receipt",
+        "Tax invoice"
+      ],
       "default": "receipt"
     },
     "fileUrls": {
       "title": "File URLs",
       "type": "array",
-      "description": "Public links to JPEG, PNG, WEBP or PDF files.",
+      "description": "Public http(s) links to JPEG, PNG, WEBP or PDF files. Current size limit: about 730 KB per file (resize large phone photos to 1200-1600 px on the long side).",
       "editor": "stringList",
+      "sectionCaption": "Documents",
+      "prefill": []
+    },
+    "uploadedFiles": {
+      "title": "Upload files",
+      "type": "array",
+      "description": "Upload JPEG, PNG, WEBP or PDF files directly. Same size limit as File URLs.",
+      "editor": "fileupload"
+    },
+    "base64Files": {
+      "title": "Base64 files (API use)",
+      "type": "array",
+      "description": "For API callers: a list of objects {\"data\": \"<base64 or data: URI>\", \"filename\": \"slip.jpg\", \"contentType\": \"image/jpeg\"}. The file type is detected from the bytes.",
+      "editor": "json",
       "prefill": []
     },
     "texts": {
-      "title": "Plain text",
+      "title": "Document text",
       "type": "array",
-      "description": "OCR or copied text of receipts or invoices, one per item.",
+      "description": "OCR output or copied text, one document per item. Cheapest and fastest when you already have the text.",
       "editor": "stringList",
-      "prefill": ["MAMA CHIKA PROVISIONS\nRice 50kg ₦48,000\nTotal ₦61,812.50"]
+      "prefill": [
+        "MAMA CHIKA PROVISIONS\nShop 4, Alaba International Market, Ojo, Lagos\nTIN: 01234567-0001\nDate: 2026-09-12\nRice 50kg ₦48,000\nPalm oil 5L ₦9,500\nSubtotal ₦57,500\nVAT 7.5% ₦4,312.50\nTotal ₦61,812.50\nPayment: POS (Verve)"
+      ]
+    },
+    "countryHint": {
+      "title": "Country hint",
+      "type": "string",
+      "description": "Optional. Used only to fill the country column when the document does not show one. It does not change how the document is read.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "NG",
+        "KE",
+        "GH",
+        "ZA"
+      ],
+      "enumTitles": [
+        "Detect from document",
+        "Nigeria",
+        "Kenya",
+        "Ghana",
+        "South Africa"
+      ],
+      "default": "auto",
+      "sectionCaption": "Options"
+    },
+    "currencyHint": {
+      "title": "Currency hint",
+      "type": "string",
+      "description": "Optional. Fills the currency column only when the document shows none (marked currencySource: hint). If the document shows a different currency, the document wins and a warning is added.",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "NGN",
+        "KES",
+        "GHS",
+        "ZAR",
+        "USD",
+        "EUR",
+        "GBP"
+      ],
+      "enumTitles": [
+        "Detect from document",
+        "NGN (naira)",
+        "KES (Kenyan shilling)",
+        "GHS (cedi)",
+        "ZAR (rand)",
+        "USD",
+        "EUR",
+        "GBP"
+      ],
+      "default": "auto"
+    },
+    "includeFullDocument": {
+      "title": "Include full parsed document",
+      "type": "boolean",
+      "description": "Adds the complete structured result (line items, tax block, payment, buyer, confidence) under the document field of each row.",
+      "default": true
+    },
+    "maxDocuments": {
+      "title": "Max documents per run",
+      "type": "integer",
+      "description": "Safety cap. Documents beyond this number are skipped and not charged.",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 100
+    },
+    "maxConcurrency": {
+      "title": "Parallel documents",
+      "type": "integer",
+      "description": "How many documents are parsed at the same time.",
+      "minimum": 1,
+      "maximum": 5,
+      "default": 2
     }
   }
 }

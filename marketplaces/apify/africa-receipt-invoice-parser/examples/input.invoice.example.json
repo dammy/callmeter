@@ -1,0 +1,7 @@
+{
+  "documentType": "invoice",
+  "texts": [
+    "TAX INVOICE\nDANGOTE CEMENT PLC\nTIN: 01012345-0001\nInvoice No: INV-2026-00417\nDate: 15/11/2026\nBill to: Adeyemi Builders Ltd, Ikeja\nDangote 3X 42.5R cement, 50kg x 400 bags @ ₦5,950 = ₦2,380,000\nSubtotal ₦2,380,000\nVAT 7.5% ₦178,500\nTotal NGN 2,558,500"
+  ],
+  "countryHint": "NG"
+}
